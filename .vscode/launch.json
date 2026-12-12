@@ -1,0 +1,92 @@
+{
+    // STM32F407IGH（C 板）调试配置
+    //   ELF   -> build/final2.elf（与 Makefile 里的 TARGET 一致）
+    //   device -> STM32F407IG
+    //   svdFile -> 工程根的 STM32F407.svd（含 CAN1 / TIM6 / USART3）
+    //
+    // 快捷键 F5：会先跑 tasks.json 的 "build task" 编译，再进调试。
+    // ★电机通电时禁止打断点/单步/暂停，要暂停先拨 SWA 到急停档。
+    "version": "0.2.0",
+
+    "configurations": [
+
+        // ============================================================
+        // DAPLink / CMSIS-DAP（MuseLab DAPLink，走 OpenOCD）
+        // ============================================================
+        {
+            "name": "DAPLink",
+            "cwd": "${workspaceFolder}",
+
+            "executable": "${workspaceFolder}/build/final2.elf",
+
+            "request": "launch",
+            "type": "cortex-debug",
+
+            "device": "STM32F407IG",
+
+            "svdFile": "${workspaceFolder}/STM32F407.svd",
+
+            "servertype": "openocd",
+
+            // 工程根的 openocd_dap.cfg 里写了 cmsis-dap + target/stm32f4x.cfg + adapter speed 1000
+            "configFiles": [
+                "openocd_dap.cfg"
+            ],
+
+            "overrideLaunchCommands": [
+                "monitor reset halt",
+                "load"
+            ],
+
+            "runToEntryPoint": "main",
+
+            "liveWatch": {
+                "enabled": false
+            },
+
+            "debuggerArgs": [
+                "-iex",
+                "set debug-file-directory ${workspaceFolder}/.gdb-debug",
+                "-iex",
+                "set remotetimeout 20"
+            ],
+
+            "preLaunchTask": "build task"
+        },
+
+        // ============================================================
+        // J-Link（实验室若给的是 J-Link 用这个；Ozone 也走它）
+        // ============================================================
+        {
+            "name": "J-Link",
+            "cwd": "${workspaceFolder}",
+
+            "executable": "${workspaceFolder}/build/final2.elf",
+
+            "request": "launch",
+            "type": "cortex-debug",
+
+            "device": "STM32F407IG",
+
+            "servertype": "jlink",
+            "interface": "swd",
+
+            "svdFile": "${workspaceFolder}/STM32F407.svd",
+
+            "runToEntryPoint": "main",
+
+            "liveWatch": {
+                "enabled": false
+            },
+
+            "debuggerArgs": [
+                "-iex",
+                "set debug-file-directory ${workspaceFolder}/.gdb-debug",
+                "-iex",
+                "set remotetimeout 20"
+            ],
+
+            "preLaunchTask": "build task"
+        }
+    ]
+}
